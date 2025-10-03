@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WhatsApp</title>
+    <!-- Font Awesome for icons -->
+    <script src="https://kit.fontawesome.com/f9e19193d6.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --primary-green: #075E54;
+            --light-green: #25D366;
+            --background-gray: #ECE5DD;
+            --white: #FFFFFF;
+            --text-dark: #333;
+            --text-light: #888;
+            --tab-indicator: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: var(--background-gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .mobile-frame {
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            max-height: 800px;
+            background-color: var(--white);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary-green);
+            color: var(--white);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0 15px;
+        }
+
+        .top-bar h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 1.2rem;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr 2fr;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .tabs .tab {
+            padding: 15px 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            position: relative;
+        }
+        
+        .tabs .tab.camera-icon {
+            font-size: 1.1rem;
+        }
+
+        .tabs .tab.active {
+            opacity: 1;
+        }
+
+        .tab-indicator-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+        }
+        
+        .tab-indicator {
+            height: 100%;
+            background-color: var(--tab-indicator);
+            width: 25%; /* 100% / 4 tabs */
+            position: absolute;
+            bottom: 0;
+            transition: transform 0.3s ease;
+        }
+
+        main {
+            flex-grow: 1;
+            overflow-y: auto;
+            background-color: var(--white);
+            position: relative;
+        }
+        
+        .content-section {
+            display: none;
+            flex-direction: column;
+        }
+        
+        .content-section.active {
+            display: flex;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        
+        .chat-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ccc;
+            margin-right: 15px;
+            overflow: hidden;
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .chat-details {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-top-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+        .chat-time {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .last-message {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .unread-badge {
+            background-color: var(--light-green);
+            color: var(--white);
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-left: auto;
+        }
+        
+        .fab {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--light-green);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="mobile-frame">
+    <header>
+        <div class="top-bar">
+            <h1>WhatsApp</h1>
+            <div class="header-icons">
+                <i class="fas fa-search"></i>
+                <i class="fas fa-ellipsis-v"></i>
+            </div>
+        </div>
+        <div class="tabs">
+            <div class="tab camera-icon" data-target="camera"><i class="fas fa-camera"></i></div>
+            <div class="tab active" data-target="chats">Chats</div>
+            <div class="tab" data-target="status">Status</div>
+            <div class="tab" data-target="calls">Calls</div>
+            <div class="tab-indicator-container">
+                <div class="tab-indicator"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- CHATS -->
+        <div id="chats" class="content-section active">
+             <div class="chat-item">
+                <div class="avatar"><img src="https://i.pravatar.cc/80?img=3" alt="Avatar"></div>
+                <div class="chat-details">
+                    <div class="chat-top-row">
+                        <div class="chat-name">Design Team</div>
+                        <div class="chat-time">11:45 AM</div>
+                    </div>
+                    <div class="last-message">
+                        <i class="fas fa-check-double" style="color: #34B7F1;"></i>
+                        <span>Alex: Perfect, thanks!</span>
+                    </div>
+                </div>
+                <div class="unread-badge">2</div>
+            </div>
+             <div class="chat-item">
+                <div class="avatar"><img src="https://i.pravatar.cc/80?img=5" alt="Avatar"></div>
+                <div class="chat-details">
+                    <div class="chat-top-row">
+                        <div class="chat-name">Mom</div>
+                        <div class="chat-time">10:30 AM</div>
+                    </div>
+                    <div class="last-message">
+                        <i class="fas fa-check-double"></i>
+                        <span>Can you call me back?</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- STATUS -->
+        <div id="status" class="content-section">
+             <div class="chat-item">
+                <div class="avatar"><img src="https://i.pravatar.cc/80?img=12" alt="Avatar"></div>
+                <div class="chat-details">
+                    <div class="chat-name">My Status</div>
+                    <div class="last-message">Tap to add status update</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CALLS -->
+        <div id="calls" class="content-section">
+            <div class="chat-item">
+                <div class="avatar"><img src="https://i.pravatar.cc/80?img=15" alt="Avatar"></div>
+                <div class="chat-details">
+                    <div class="chat-name">Jessica</div>
+                    <div class="last-message">
+                         <i class="fas fa-arrow-up" style="color: red;"></i>
+                        <span>Yesterday, 8:15 PM</span>
+                    </div>
+                </div>
+                 <i class="fas fa-phone" style="color: var(--primary-green); font-size: 1.2rem;"></i>
+            </div>
+        </div>
+
+        <div class="fab">
+            <i class="fas fa-comment-dots"></i>
+        </div>
+    </main>
+</div>
+
+<script>
+    const tabs = document.querySelectorAll('.tab');
+    const sections = document.querySelectorAll('.content-section');
+    const indicator = document.querySelector('.tab-indicator');
+    const fab = document.querySelector('.fab');
+    const fabIcon = fab.querySelector('i');
+
+    const tabOffsets = {
+        'camera': 0,
+        'chats': 1,
+        'status': 2,
+        'calls': 3
+    };
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-target');
+            
+            // Update tabs
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            // Update content
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById(target).classList.add('active');
+
+            // Move indicator
+            const offset = tabOffsets[target];
+            indicator.style.transform = `translateX(${offset * 100}%)`;
+
+            // Update FAB icon
+            if (target === 'chats') {
+                fabIcon.className = 'fas fa-comment-dots';
+            } else if (target === 'status') {
+                fabIcon.className = 'fas fa-camera';
+            } else if (target === 'calls') {
+                fabIcon.className = 'fas fa-phone-plus';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
